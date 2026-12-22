@@ -1,0 +1,18 @@
+global.window=global; require(__dirname+'/../data.js'); require(__dirname+'/../rules.js');
+const R0=Math.random, bad={}, eg={}, hit=(k,g)=>{ bad[k]=(bad[k]||0)+1; eg[k]=eg[k]||JSON.stringify(g) }; let n=0; const K=NIGHTS.map(()=>({})), off={}, yes={t:[0,0],g:[0,0]}, how=NIGHTS.map(()=>({}));
+for(let k=0;k<4000;k++) for(let i=0;i<10;i++){ const N=NIGHTS[i], R=Rules.pickRules(N,k%3?['bag']:[]), o={letter:k%4===0&&i>1?{who:'kappa',lines:[{t:'item',obj:'bag',color:'yellow'},{t:'have',obj:'pen',pos:true}]}:null,child:N.child&&k%2===0};
+  if(N.mid) o.rules2=Rules.pickRules(N,R.map(r=>r.id),R0); const every=[...R,...(o.rules2||[])]; if(N.seal) o.seal=Rules.pickSeal(R0); if(N.wanted) o.poster=Rules.pickPoster(N,every,R0); if(N.friend!==undefined) o.friend=Rules.pickFriend(every,R0); if(k%5===0) o.weak='can';
+  const q=Rules.night(i,N.total,R,o); if(q.length!==N.total&&q.length!==N.total+1) hit('len'+i+' '+q.length); let run=0,prev='',w=0,f=0;
+  q.forEach((g,ix)=>{ n++; const rs=g.rs||R, kd=Rules.kind(rs,g); if(N.mid&&rs!==(ix>=N.mid?o.rules2:R)) hit('rule set',ix); K[i][kd]=(K[i][kd]||0)+1; run=kd===prev?run+1:1; prev=kd; if(run>4) hit('run'+i);
+    if(g.wanted) w++; if(g.friend) f++; if(['child','x','pon'].includes(kd)) return; const b=g.lines.filter(Rules.isBad).length+(g.badSeal?1:0), h=rs.filter(x=>Rules.hits(x,g)).length, c=rs.filter(x=>Rules.hits(x,g,'claim')).length;
+    if(b>1) hit('two bad',g); if(b&&(h||c)) hit('tanuki breaks rule',g); if(h>1) hit('two rules',g); if(kd==='g'&&(h||b||c)) hit('good not good',g); if(kd==='w'&&(b||h)) hit('wanted dirty',g); if(kd!=='w'&&Rules.wanted(o.poster,g)) hit('looks wanted',g);
+    if(o.poster&&kd==='w'&&!Rules.wanted(o.poster,g)) hit('wanted no match',g);
+    if(o.seal&&(Rules.sealName(g.seal)!==Rules.sealName(o.seal))!==!!g.badSeal) hit('seal',g);
+    if(N.id&&!g.card) hit('no card',g); if(g.card) g.lines.forEach(l=>{ if(Rules.isCard(l)){ const fact=JSON.stringify(g.card[l.t]); if(JSON.stringify(l.seen===undefined?l.v:l.seen)!==fact) hit('card '+l.t,g) } });
+    if(kd==='t'){ const ix=Rules.guilty(g), t=ix===99?'seal':g.lines[ix].t; how[i][t]=(how[i][t]||0)+1 }
+    g.lines.forEach(l=>{ if(l.t==='item'&&l.seenColor&&CONFUSE.some(p=>p.includes(l.color)&&p.includes(l.seenColor)&&l.color!==l.seenColor)) hit('confuse',g); if(Rules.canAsk(l)&&kd!=='b'&&kd!=='w') yes[kd==='t'&&l.bad?'t':'g'][+Rules.truth(l)]++; if(l.obj&&!ICON[l.obj]) hit('icon '+l.obj);
+      if(Rules.canAsk(l)){ const ch=Rules.choices(N,l,R0), qs=ch.map(Rules.oddQuestion); if(new Set(qs).size<3) hit('same questions',qs); Rules.tiles(l,R0); if(k%50===0) (global.QS=global.QS||new Set()).add(qs.join(' | ')) } Rules.sentence(l); });
+    const objs=g.lines.filter(l=>l.t==='item').map(l=>l.seenObj||l.obj); if(new Set(objs).size<objs.length) hit('dupe',g);
+    if(g.offer) off[kd]=(off[kd]||0)+1; }); if(N.wanted&&w!==1) hit('wanted count '+w); if(N.friend!==undefined&&f!==1) hit('friend count '+f);
+  if(N.twins){ const t=q.filter(g=>g.twin); if(t.length!==2) hit('twins '+t.length); else { const ks=t.map(g=>Rules.kind(g.rs,g)).sort().join(''); if(ks!=='gt') hit('twin kinds '+ks,t); if(t[0].lines.map(Rules.text).join()!==t[1].lines.map(Rules.text).join()) hit('twin text',t) } } }
+console.log(n,'guests. problems:',bad,eg); K.forEach((k,i)=>{const s=Object.values(k).reduce((a,b)=>a+b); console.log('night',i+1,Object.entries(k).map(([a,b])=>a+' '+(b/s).toFixed(2)).join('  '),'| clue:',Object.entries(how[i]).map(([a,b])=>a+' '+(b/(k.t||1)).toFixed(2)).join(' '))}); console.log('offers',off,'yes rate tanuki',(yes.t[1]/(yes.t[0]+yes.t[1])).toFixed(2),'others',(yes.g[1]/(yes.g[0]+yes.g[1])).toFixed(2)); console.log([...QS].slice(0,14).join('\n'));

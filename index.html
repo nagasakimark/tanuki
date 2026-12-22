@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>たぬきに ご用心！ Tanuki Trouble</title>
+<meta name="claude:search" content="Tanuki Trouble is a pixel-art browser game set at the gate of a yokai night festival, for elementary school English learners. The player reads each guest's English invitation, compares it with what they see, a yokai card and the answers to their questions, and stamps it OK, NO or TANUKI! to catch tanuki in disguise. Ten nights with changing rules, bills, coins on the counter, wishes, eight endings and an endless night. Similar in idea to Papers, Please.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" href="img/lantern.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="fit"><div id="stage">
+  <canvas id="c" width="683" height="299"></canvas>
+
+  <div id="hud" hidden>
+    <div class="plaque" id="hudL"><b id="nightName">Night 1</b><div id="moonTrack" aria-label="Moon"><i id="moonDots"></i><img id="moon" src="img/moon.png" alt=""></div><div id="slips" aria-label="Slips"></div></div>
+    <div class="plaque" id="hudR"><img id="hudPic" src="img/lantern.png" alt=""><b id="lanterns">0</b><button id="btnSound" aria-label="Sound"></button><button id="btnHome" aria-label="Home"></button></div>
+  </div>
+
+  <div id="bossSay" class="bubble boss" hidden></div>
+  <div id="guestSay" class="bubble guest" hidden></div>
+
+  <div id="desk" hidden>
+    <div id="book"><div id="tabs"><button data-t="words">Words</button><button data-t="rules">Rules</button><button data-t="wanted">Wanted</button><button data-t="months">Months</button></div><div id="bookOpen"></div></div>
+    <div id="paper"><h2>Invitation</h2><div id="lines"></div><button id="okBox" aria-label="OK stamp box"></button><div id="seal" data-i="99"><img src="img/seal.png" alt=""></div></div>
+    <div id="idc" hidden></div>
+    <div id="ask" hidden></div>
+    <div id="stamps">
+      <div class="st" id="stOk"><img class="tray" src="img/tray_ok.png" alt=""><button class="stamp" data-k="ok" aria-label="OK stamp"><img src="img/stamp_ok.png" alt="" draggable="false"></button></div>
+      <div class="st" id="stNay"><img class="tray" src="img/tray_nay.png" alt=""><button class="stamp" data-k="nay" aria-label="NO stamp"><img src="img/stamp_nay.png" alt="" draggable="false"></button></div>
+      <div class="st" id="stNo"><img class="tray" src="img/tray_no.png" alt=""><button class="stamp" data-k="no" aria-label="TANUKI stamp"><img src="img/stamp_no.png" alt="" draggable="false"></button></div>
+    </div>
+  </div>
+  <button id="coinBtn" aria-label="Take the coins" hidden><b></b></button>
+  <div id="pop"></div>
+  <div id="dark" hidden></div>
+  <div id="hint" hidden></div>
+
+  <div id="title">
+    <h1 aria-label="Tanuki Trouble"><span>TANUKI</span> <span>TROUBLE</span></h1>
+    <p id="jpTitle">たぬきに ご用心！</p>
+    <div id="titleBtns"></div>
+  </div>
+  <div id="card" class="over" hidden></div>
+  <div id="slip" class="over" hidden></div>
+  <div id="end" class="over" hidden></div>
+  <div id="menu" class="over" hidden></div>
+  <div id="fin" hidden></div>
+</div></div>
+<script src="atlas.js"></script>
+<script src="data.js"></script>
+<script src="rules.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
