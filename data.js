@@ -29,8 +29,8 @@ window.RULES = {
   kasa:  {t:'who',  who:'kasa',                 text:'No umbrellas.',    why:'こんやは 雨が ふっちゃうから', fx:'rain', boss:'雨が ふってきたー！！'},
   cat:   {t:'who',  who:'cat',                  text:'No cats.',         why:'こんやは 金魚すくいの 日だから', fx:'fish', boss:'金魚が ねらわれてるー！！'}
 };
-window.PRICES = { oil:8, ink:6, dango:10, fines:[0,0,5,7,9,11], offer:6, pon:3, wish:8, eat:3, wanted:8, steal:8, easy:7 };
-window.GATE = [0,0,0,14,16,18,20,22,24,0];      // the gate, night by night
+window.PRICES = { oil:8, ink:6, dango:10, fines:[0,0,5,7,9,11], offer:6, pon:2, wish:6, eat:3, wanted:8, steal:8, easy:7 };
+window.GATE = [0,0,0,14,16,18,19,20,21,0];      // the gate, night by night
 window.PARTY = [9,9,9,4,4,4,4,4,4,3];            // this many tanuki inside in one night ends the game
 window.CAUGHT = 3;                               // bribes found this many times ends the game
 
@@ -56,7 +56,7 @@ window.NIGHTS = [
     gen:[['item','like'],['item','have'],['item','can']], tip:'コインを もらう？ もらわない？', like:LIKE },
   { level:'My name is Momo.', book:['birthday','red','blue','green','yellow','black','pink','cucumber'], moon:22, total:12, pay:true, bills:true, offers:true, id:true, friend:0, wish:1, gag:0,
     rules:[['bag','fan','hat','ribbon','blackhat','pinkbag'],['cat','kasa','tengu']], boss:'つくえが いっぱいだ！ 紙は うごかせるぞ！', sample:['My name is Momo.','My birthday is May 5th.'],
-    gen:[['name','item'],['bday','can'],['bday','item'],['name','like']], tip:'妖怪カードは いつも 正しい！ くらべてみよう', like:LIKE },
+    gen:[['name','item'],['bday','can'],['bday','item'],['name','like']], tip:'誕生日を タップ！ 妖怪カードと 月か 日が ちがえば TANUKI!', like:LIKE },
   { level:'WANTED', book:['carrots','onions','bananas','soccer','baseball','cats','rabbits','fly'], moon:22, total:12, pay:true, bills:true, offers:true, id:true, wanted:true, pon:true, wish:2,
     rules:[['bag','fan','hat','ribbon','banana','pinkbag']], boss:'大だぬきが 来るぞ！ ポスターを 見ろ！', sample:['I like blue.','WANTED'],
     gen:[['fav','item'],['fav','can'],['bday','like'],['item','can'],['count','fav']], tip:'大だぬきの へんそうは かんぺきだ！<br>ポスターと 同じ お客さんを さがせ！<br>まちがいの ちゅういは こんやから 1回だけ！', like:LIKE },

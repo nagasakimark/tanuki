@@ -75,6 +75,12 @@ G.pickSeal=r=>({color:pick(POOL.seal.color,r),animal:pick(POOL.seal.animal,r)});
 G.pickPoster=(N,rules,r)=>{ const t=pick(['can','like'],r); return {item:safeItem(rules,r),fact:{t,obj:pick(t==='can'?POOL.can:LK(N),r),pos:r()<.5}} };
 G.pickFriend=(rules,r)=>safeItem(rules,r);
 /* one night's queue. o: letter, again, rules2 (after N.mid), seal, poster, friend, child, weak */
+// Pay arrears first. Only one night of debt can carry forward.
+G.gatePayment=(coins,fee,owed=0)=>{
+  const previous=owed||0, total=previous+fee;
+  const lost=coins<previous, paid=coins>=total?total:lost?0:previous;
+  return {paid, lost, carry:total-paid};
+};
 G.night=(ni,total,rules=[],o={},r=Math.random)=>{
   const N=o.N||NIGHTS[ni], out=[], all=o.all||G.whos(ni); let bag=[], pos=[], who='', nearDone=0; const every=[...rules,...(o.rules2||[])];
   const now=()=>o.rules2&&out.length>=N.mid?o.rules2:rules;
@@ -101,6 +107,14 @@ G.night=(ni,total,rules=[],o={},r=Math.random)=>{
     if(l3.length===3&&l3.every(k=>k===w)) w=w==='t'?'g':'t';
     const g=add(w, w==='g'&&rules.length&&nearDone<2?{near:pick(now(),r)}:{}); if(w==='g') nearDone++;
     if(N.offers){ const p=w==='b'?.6:w==='t'?.3:.25; if(r()<p) g.offer=w==='b'?'bribe':w==='t'?'leaf':'tip'; }
+  }
+  // A scheduled lookalike can extend a streak. Move an ordinary guest
+  // ahead of it without changing the order of the special encounters.
+  if(ni===9&&!o.N) for(let i=4;i<out.length;i++){
+    const k=kind(out[i]);
+    if(!out.slice(i-4,i).every(g=>kind(g)===k)) continue;
+    const j=out.findIndex((g,n)=>n>i&&!g.friend&&!g.wanted&&g.gag===undefined&&kind(g)!==k);
+    if(j>=0) out.splice(i,0,...out.splice(j,1));
   }
   return out; };
 /* the same numbers for everyone on the same day */

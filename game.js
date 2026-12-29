@@ -163,7 +163,7 @@ const TABS={ words:()=>S.N.book.map((w,i)=>`<div style="grid-area:${i%4>1?2:1}/$
   wanted:()=>{ const P=S.poster; return `<div style="grid-column:1"><b>WANTED</b>${itemPic(P.item.obj,P.item.color)}</div><div style="grid-column:3"><span class="fact">${factPic(P.fact)}</span><small>へんそうは かんぺき！<br>絵と 同じなら TANUKI!</small></div>` },
   months:()=>`<ol>${MONTHS.slice(1,7).map((m,i)=>`<li><i>${i+1}</i>${m}</li>`).join('')}</ol><ol style="grid-column:3">${MONTHS.slice(7).map((m,i)=>`<li><i>${i+7}</i>${m}</li>`).join('')}</ol>` };
 const factPic=f=>`${f.t==='like'?`<i class="hrt"></i>`:''}${icon(f.obj,f.t==='like'?64:84)}<b class="${f.pos?'yes':'no'}">${f.pos?'○':'×'}</b>`;
-function tabs(){ const on={words:true,rules:S.rules.length,wanted:!!S.poster,months:S.N.gen.flat().includes('bday')&&!S.N.last}; document.querySelectorAll('#tabs button').forEach(b=>b.hidden=!on[b.dataset.t]); $('#tabs').hidden=!S.rules.length; }
+function tabs(){ const on={words:true,rules:S.rules.length,wanted:!!S.poster,months:S.N.gen.flat().includes('bday')}; document.querySelectorAll('#tabs button').forEach(b=>b.hidden=!on[b.dataset.t]); $('#tabs').hidden=!S.rules.length; }
 function book(tab){ const B=$('#bookOpen'); S.tab=tab; B.className=tab; document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab)); B.innerHTML=TABS[tab](); }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{ Sound.start(); if(S&&S.tab!==b.dataset.t&&!justMoved()){ Sound.paper(); b.classList.remove('new'); book(b.dataset.t) } });
 function setQueue(){ const left=S.queue.slice(S.i+1,S.i+4); sc.queue=left.map((q,i)=>({who:q.who,x:sc.queue[i]?sc.queue[i].x+56:700,tx:486+i*56})); }
@@ -171,9 +171,15 @@ function words(t){ return t.replace(/[A-Za-z’]+/g,w=>{ const k=ICON[w]?w:ICON[
 
 /* ---------- the papers ---------- */
 const clock=n=>{ const a=n*30*Math.PI/180; return `<svg class="clk" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#fffdf4" stroke="#2b1a22" stroke-width="3.500"/>${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<rect x="${i%3?23.300:22.500}" y="5.500" width="${i%3?1.400:3}" height="${i%3?2.500:5}" fill="#2b1a22" transform="rotate(${i*30} 24 24)"/>`).join('')}<path d="M24 24V9" stroke="#4a6fc0" stroke-width="2.600"/><path d="M24 24L${24+11*Math.sin(a)} ${24-11*Math.cos(a)}" stroke="#d8322f" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="24" r="3" fill="#2b1a22"/></svg>` };
-const factCard=(t,v)=>t==='name'?`<b class="kana">${NAMES[v][1]}</b>`:t==='bday'?`${icon('birthday',40)}<b>${v[0]} / ${v[1]}</b>`:t==='fav'?`<i class="hrt s"></i>${icon(v,40)}`:`${icon(t==='up'?'getup':'bed',40)}${clock(v)}`;
-function drawCard(q){ const c=q.card; P.card.hidden=!c; if(!c) return; const time=S.N.gen.flat().some(t=>t==='up'||t==='bed');
-  P.card.innerHTML=`<h3>Yokai Card</h3><img alt="" src="${cut(q.who+'_q0')}"><div class="f">${factCard('name',c.name)}</div><div class="f">${factCard('bday',c.bday)}</div><div class="f">${factCard('fav',c.fav)}${time?'':'<i class="paw"></i>'}</div>${time?`<div class="f tm">${factCard('up',c.up)}${factCard('bed',c.bed)}</div>`:''}`; P.card.classList.toggle('long',time);
+const factCard=(t,v)=>t==='name'?`<b class="kana">${NAMES[v][1]}</b>`:t==='bday'?`${icon('birthday',40)}<b>${MONTHS[v[0]]} ${Rules.ord(v[1])}</b>`:t==='fav'?`<i class="hrt s"></i>${icon(v,40)}`:`${icon(t==='up'?'getup':'bed',40)}${clock(v)}`;
+function drawCard(q){ const c=q.card; P.card.classList.remove("away"); P.card.hidden=!c; if(!c) return; const time=S.N.gen.flat().some(t=>t==='up'||t==='bed');
+  P.card.innerHTML=`<h3>Yokai Card</h3><img alt="" src="${cut(q.who+'_q0')}"><div class="f">${factCard('name',c.name)}</div><div class="f birth">${factCard('bday',c.bday)}</div><div class="f">${factCard('fav',c.fav)}${time?'':'<i class="paw"></i>'}</div>${time?`<div class="f tm">${factCard('up',c.up)}${factCard('bed',c.bed)}</div>`:''}`; P.card.classList.toggle('long',time);
+  if(q.lines.some(l=>l.t==='bday')){
+    place(P.card,980,-145);
+    P.card.style.rotate='0deg';
+    front(P.card);
+    return;
+  }
   const [x,y]=[[590,-70],[250,-60],[800,-120],[470,-110]][Math.floor(Math.random()*4)]; place(P.card,x+rnd(-24,24),y+rnd(-16,16)); P.card.style.rotate=rnd(-4,4)+'deg'; front(P.card); }
 function drawLines(gst){ const q=gst.q; P.lines.innerHTML=''; P.ok.className=''; P.ok.innerHTML=''; closeAsk(); P.seal.querySelectorAll('.ink').forEach(i=>i.remove()); P.paper.classList.toggle('three',gst.lines.length>2);
   P.paper.querySelector('h2').textContent=q.noInv?'???':'Invitation'; P.seal.hidden=!!q.noInv; $('#seal img').src=q.seal?cut(`seal_${q.seal.color}_${q.seal.animal}`):'img/seal.png'; P.seal.classList.toggle('ani',!!q.seal); drawCard(q);
@@ -183,7 +189,14 @@ function lineText(b,l){ b.classList.remove('open'); b.classList.toggle('asked',!
 function closeOpen(){ document.querySelectorAll('.line.open').forEach(b=>lineText(b,S.g.lines[b.dataset.i])); }
 const closeAsk=()=>{ P.ask.hidden=true };
 function tapLine(b){ const l=S.g.lines[b.dataset.i]; if(!l) return;
-  if(!Rules.canAsk(l)){ closeOpen(); Sound.tap(); S.g.jump[b.dataset.i]=sc.t+.7; if(Rules.isCard(l)&&!P.card.hidden) front(P.card); return; }
+  if(!Rules.canAsk(l)){ closeOpen(); Sound.tap(); S.g.jump[b.dataset.i]=sc.t+.7; if(Rules.isCard(l)&&!P.card.hidden){
+    front(P.card);
+    if(l.t==='bday'){
+      place(P.card,980,-145);
+      P.card.querySelector('.birth').classList.add('compare');
+      boss(Rules.text(l)+' カードと 月・日を くらべよう！',5000);
+    }
+  } return; }
   if(l.asked){ closeOpen(); answer(l,b,true); return; }
   if(S.N.long&&S.steps>=S.max){ Sound.wrong(); boss('月が しずんだ！ もう きけないぞ！'); return }
   if(S.N.q==='choose') return choose(l,b); if(S.N.q==='build') return build(l,b);
@@ -214,7 +227,17 @@ async function startNight(n,how='next'){ run++; const me=run; hideAll(); mode='p
   if(N.seal) o.seal=S.seal=Rules.pickSeal(r); if(N.wanted) o.poster=S.poster=Rules.pickPoster(N,every,r); if(N.friend!==undefined) o.friend=Rules.pickFriend(every,r);
   const weak=Object.entries(W.miss).sort((a,b)=>b[1]-a[1])[0]; if(weak&&weak[1]>1) o.weak=weak[0]; W.miss={};
   S.queue=Rules.night(n,N.total,R,o,r); S.total=S.queue.length;
-  const mail=[]; if(N.invite&&W.pon+W.fr>=3) mail.push(()=>forest(me)); if(o.friend) mail.push(()=>{ const f=FRIENDS[N.friend]; return letterCard(N.friend?'tanuki_q1':'pon_q1',[f.from,`I have ${/^[aeiou]/.test(o.friend.color)?'an':'a'} ${o.friend.color} ${o.friend.obj}.`,...f.say],f.jp,'A leaf letter') });
+  const mail=[];
+  if(n===7&&W.child===2) mail.push(async()=>{
+    const reward=await card(`<h2>A little helper</h2><div class="news"><img src="${cut('foxkid_q1')}" alt=""><div><b>I found my mom!</b><span>Do you want coins or more time?</span></div></div>`,'<div class="btns"><button class="big" data-v="coins">Coins +4</button><button class="big" data-v="time">Moon +4</button></div>');
+    if(me!==run) return;
+    if(reward==='coins') coins(4); else { S.max+=4; moonTo() }
+  });
+  if(n===9&&W.pon>=2) mail.push(async()=>{
+    await letterCard('pon_q1',['Remember me?','We can help!','Take these dumplings.'],'ポンから 月見だんご！ 月 ＋4');
+    if(me===run){ S.max+=4; moonTo() }
+  });
+   if(N.invite&&W.pon+W.fr>=3) mail.push(()=>forest(me)); if(o.friend) mail.push(()=>{ const f=FRIENDS[N.friend]; return letterCard(N.friend?'tanuki_q1':'pon_q1',[f.from,`I have ${/^[aeiou]/.test(o.friend.color)?'an':'a'} ${o.friend.color} ${o.friend.obj}.`,...f.say],f.jp,'A leaf letter') });
   if(o.letter) mail.push(()=>letterCard(o.letter.who+'_q0',['I am not a tanuki!',...o.letter.lines.map(Rules.sentence),'Please open the gate!'],'この お客さんは こんや また 来るぞ。'));
   if(W.leaf){ const c=PRICES.offer+4; mail.push(async()=>{ await letterCard('pon_q1',['Thank you!','I like the festival!','Here you are.'],'森から コインが とどいた！'); if(me===run) coins(c) }) }
   if(W.thanks) mail.push(async()=>{ await letterCard('foxkid_q1',['Thank you!','I like the festival!','Here you are.'],'きつねの 家族から コインが とどいた！'); if(me===run) coins(PRICES.offer+2) });
@@ -222,7 +245,7 @@ async function startNight(n,how='next'){ run++; const me=run; hideAll(); mode='p
   W.letter=null; W.thanks=W.leaf=W.dango=false; W.news=null; W.oil=W.ink=true;
   scene(n); layout(); Sound.tempo(N.rush?.23:n>5?.27:.3);
   $('#hud').hidden=false; $('#desk').hidden=false; $('#nightName').textContent='Night '+S.label; $('#hudPic').src=N.pay?'img/coin.png':'img/lantern.png'; setCoins(); drawSlips(); $('#slips').hidden=!N.pay; $('#moonTrack').hidden=!N.moon; moonTo(); deskFor(N,n);
-  for(const m of mail.slice(0,2)){ if(await m()==='stop'||me!==run) return }
+  for(const m of mail.slice(0,Math.max(2,mail.length-1))){ if(await m()==='stop'||me!==run) return }
   await nightCard(); if(me!==run) return; $('#dark').hidden=!dark; boss(dark?'ランプの 油が ない！ 暗いぞ…！':S.dry?'インクが カラカラだ… 2回 おせ！':N.boss,5200); await wait(450);
   while(me===run){ S.i++; if(S.i>=S.total) break; if(S.i>=6){ if(N.moon&&S.max-S.steps<2) break; if(N.moon){ spend(2); if(!S.late++) boss('おまけの おきゃくさんだ！'); } }
     if(N.mid===S.i){ const a=S.rules[0]; S.rules=S.rules2; tabs(); book('rules'); Sound.uhoh(); await card(`<h2>New rule!</h2><div class="rl"><b class="old">${a.text}</b></div><div class="rl">${S.rules.map(x=>`<b>${x.text}</b>`).join('')}</div><p>さっきの きまりは もう おわり！</p>`); if(me!==run) return }
@@ -344,17 +367,24 @@ async function endNight(me){ sc.guest=null; sc.queue=[]; hush(); boss(''); close
   const bt=el('div','btns'), a=el('button','big',N.bills?'お金を はらう':'つぎの夜'), b=el('button','big alt','もう一回'); a.onclick=()=>{ Sound.tap(); N.bills?bills(me):startNight(S.n+1) }; b.onclick=()=>{ Sound.tap(); startNight(S.n,'retry') }; bt.append(b,a); p.append(bt); e.innerHTML=''; e.append(p); e.hidden=false; perfect?Sound.good():Sound.light(3); if(perfect) for(let i=0;i<5;i++) setTimeout(firework,i*260); }
 
 /* ---------- bills, and a friend's wish ---------- */
-function bills(){ const e=$('#end'), gate=GATE[S.n], need=gate+(W.owe?W.owe:0), can=W.coins>=need, L=[['gate','Gate',need,W.owe?`今夜 ${gate} ＋ 前回 ${W.owe}`:'自動で はらう'],...(has('oil')?[]:[['oil','Lamp oil',PRICES.oil,'ないと あしたは まっくら']]),['ink','Ink',PRICES.ink,'ないと スタンプが カラカラ'],['dango','Moon dumplings',PRICES.dango,'月の うさぎが よろこぶ<br>（＋4）']], on={gate:can}; const w=WISHES[S.N.wish]; let gift=null; const left=()=>W.coins-L.reduce((n,[k,,p])=>n+(on[k]?p:0),0)-(gift?PRICES.wish:0);
-  const p=el('div','panel bl','<h2>Bills</h2>'), wl=el('div','wallet'), box=el('div','bills'); p.append(wl,box); let gs=[]; const show=()=>{ wl.innerHTML=`<img src="img/coin.png" alt="">Wallet ${W.coins}   |   Bills ${W.coins-left()}   |   Left ${left()}`; [...box.children].forEach((b,i)=>{ const [k,,c]=L[i]; b.classList.toggle('on',!!on[k]); b.classList.toggle('cant',!on[k]&&(k==='gate'?!can:!can||left()<c)) }); gs.forEach(b=>{ b.classList.toggle('on',gift===b.dataset.g); b.classList.toggle('cant',gift!==b.dataset.g&&(!can||left()+(gift?PRICES.wish:0)<PRICES.wish)) }) };
+function bills(){ const e=$('#end'), gate=GATE[S.n], {paid,carry,lost}=Rules.gatePayment(W.coins,gate,W.owe), can=!lost, L=[['gate','Gate',lost?W.owe:paid||gate,W.owe?`前回 ${W.owe} ＋ 今夜 ${gate}`:'今夜の 門代'],...(has('oil')?[]:[['oil','Lamp oil',PRICES.oil,'ないと あしたは まっくら']]),['ink','Ink',PRICES.ink,'ないと スタンプが カラカラ'],['dango','Moon dumplings',PRICES.dango,'月の うさぎが よろこぶ<br>（＋4）']], on={gate:paid>0}; const w=WISHES[S.N.wish]; let gift=null; const left=()=>W.coins-L.reduce((n,[k,,p])=>n+(on[k]?p:0),0)-(gift?PRICES.wish:0);
+  const p=el('div','panel bl','<h2>Bills</h2>'), wl=el('div','wallet'), box=el('div','bills'); p.append(wl,box); let gs=[]; const show=()=>{ wl.innerHTML=`<img src="img/coin.png" alt="">Wallet ${W.coins}   |   Bills ${W.coins-left()}   |   Left ${left()}`; [...box.children].forEach((b,i)=>{ const [k,,c]=L[i]; b.classList.toggle('on',!!on[k]); b.classList.toggle('cant',!on[k]&&(k==='gate'?!paid:!can||left()<c)) }); gs.forEach(b=>{ b.classList.toggle('on',gift===b.dataset.g); b.classList.toggle('cant',gift!==b.dataset.g&&(!can||left()+(gift?PRICES.wish:0)<PRICES.wish)) }) };
   L.forEach(([k,n,c,t])=>{ const b=el('button','bill',`${icon(k)}<span>${n}</span><span class="p"><img src="img/coin.png" alt="">${c}</span><small>${t}</small>`); b.dataset.k=k; if(k==='gate') b.disabled=true; else b.onclick=()=>{ if(!on[k]&&(!can||left()<c)){ Sound.wrong(); return } on[k]=!on[k]; on[k]?Sound.thud():Sound.tap(); show() }; box.append(b) });
-  if(!can) p.append(el('div','ev',`あと ${need-W.coins} コイン たりない！ ${W.owe?'また はらえない…！':'門番は 1回だけ 待ってくれる。'}`));
+  if(carry) p.append(el('div','ev',lost?`前回の 門代に あと ${W.owe-W.coins} コイン 必要！`:`${paid?'前回分は 支払いずみ。':''}今夜の ${gate} コインは ${S.n===8?'最終日に 支払い。':'明日に もちこし。'}`));
   else if(w&&!has(w.gift)){ const r=el('div','wish',`<img alt="" src="${cut(w.who+'_q0')}"><div class="ws">${w.say.join('<br>')}</div>`); const opts=Rules.shuffle([w.want,...Rules.shuffle(Object.keys(WISHPIC).filter(k=>k!==w.want),Math.random).slice(0,2)],Math.random); opts.forEach(k=>{ const b=el('button','gf',`${icon(k,64)}`); b.dataset.g=k; b.setAttribute('aria-label',k); b.onclick=()=>{ if(gift===k) gift=null; else if(!can||left()+(gift?PRICES.wish:0)<PRICES.wish){ Sound.wrong(); return } else gift=k; Sound.tap(); show() }; r.append(b); gs.push(b) }); r.append(el('span','p',`<img src="img/coin.png" alt="">${PRICES.wish}`)); p.append(r) }
-  const go=el('button','big','Good night'); go.onclick=async()=>{ if(go.done) return; go.done=true; Sound.tap(); if(!can&&W.owe){ ending('gate'); return } if(can){ W.coins=left(); W.owe=0; W.oil=!!on.oil||has('oil'); W.ink=!!on.ink; W.dango=!!on.dango } else { W.owe=need; W.oil=W.ink=false } const n=S.n+1;
+  const go=el('button','big',lost?'Game over':'Good night'); go.onclick=async()=>{ if(go.done) return; go.done=true; Sound.tap(); if(lost){ ending('gate'); return } W.coins=left(); W.owe=carry; W.oil=!!on.oil||has('oil'); W.ink=!!on.ink; W.dango=!!on.dango; const n=S.n+1;
     if(gift){ const ok=gift===w.want; if(ok) W.gifts.push(w.gift); ok?Sound.good():Sound.wrong(); await card(`<h2>${ok?'Thank you!':'Hmm…'}</h2><div class="let"><img alt="" src="${cut(w.who+(ok?'_q1':'_q0'))}"><div>${ok?`I like ${ {kite:'this kite',goldfish:'this goldfish',flowers:'these flowers',drum:'this drum',ice:'shaved ice'}[w.want]}!<br>You are my friend.`:`It is ${WISHPIC[gift]}.<br>${w.say[1]}`}</div>${icon(gift,120)}</div><p>${ok?w.jp:'ほしかった ものと ちがったみたいだ…'}</p>`) } startNight(n) };
   const bt=el('div','btns'); bt.append(go); p.append(bt); e.innerHTML=''; e.append(p); e.hidden=false; show(); Sound.paper(); }
 
 /* ---------- the last scene ---------- */
-async function finale(me){ hush(); sc.queue=[]; sc.guest=null; await wait(500); const friends=W.pon+W.fr; boss('たいこの 人が 来ない！ まつりが 終わってしまう…！',5000); Sound.uhoh(); await wait(3000); if(me!==run) return; const lf=S.took.filter(t=>t==='leaf').length; if(lf) coins(-PRICES.offer*lf); if(S.log.every(l=>l.ok&&l.clean)){ SAVE.gold[9]=1; W.gold++ }
+async function finale(me){ hush(); sc.queue=[]; sc.guest=null; await wait(500); const friends=W.pon+W.fr; boss('たいこの 人が 来ない！ まつりが 終わってしまう…！',5000); Sound.uhoh(); await wait(3000); if(me!==run) return; const lf=S.took.filter(t=>t==='leaf').length; if(lf) coins(-PRICES.offer*lf); if(W.owe){
+    const due=W.owe;
+    await card(`<h2>Gate</h2><p>Wallet ${W.coins}　|　Gate ${due}</p><p>${W.coins<due?'あと '+(due-W.coins)+' コイン 必要！':'前回の 門代を はらった！'}</p>`);
+    if(me!==run) return;
+    if(W.coins<due) return ending('gate');
+    W.coins-=due; W.owe=0; setCoins();
+  }
+  if(S.log.every(l=>l.ok&&l.clean)){ SAVE.gold[9]=1; W.gold++ }
   if(friends>=3){ S.queue=[{who:'pon',pon:true,drum:true,lines:[{t:'note',text:'We are tanuki.'},{t:'note',text:'We can play the drums!'}],boss:'たぬきが… たいこを たたけるだと…！？'}]; S.i=0; const q=S.queue[0]; sc.props=[{n:'tanuki_q1',x:200,y:-112},{n:'tanuki_q1',x:420,y:-112}]; await turn(me); if(me!==run) return; sc.props=[]; if(q.said==='ok'){ ending(W.child===2&&W.gifts.length>=2&&friends>=4?'all':'dance'); return } }
   ending(W.gold>=4?'star':'end'); }
 
@@ -450,5 +480,5 @@ function codeMenu(){ const b=el('div','cm'), n=SAVE.last>=0?SAVE.last:Math.max(-
 /* teachers: hold the title for two seconds to open every night */
 { let h; const T=$('#title h1'); T.addEventListener('pointerdown',()=>{ h=setTimeout(()=>{ SAVE.all=!SAVE.all; store(); Sound.start(); Sound.good(); titleBtns() },2000) }); ['pointerup','pointerleave','pointercancel'].forEach(v=>T.addEventListener(v,()=>clearTimeout(h))); }
 
-Promise.all([load('img/atlas.png'),load('img/festival.png'),load('img/desk.png'),document.fonts?document.fonts.load('700 20px Jersey').catch(()=>{}):0]).then(([a,b,c])=>{ atlas=a; festival=b; deskImg=c; $('#moonDots').innerHTML=Array.from({length:16},(_,i)=>`<i style="left:${20+i*13.9}px"></i>`).join(''); stage.style.setProperty('--heart',`url(${cut('heart')})`); home(); requestAnimationFrame(frame); window.__game={sc,get S(){return S},get W(){return W},set W(v){W=v},get SAVE(){return SAVE},stampOn,P,startNight,ending,longNight,bills:()=>bills(run),code,uncode,isBusy}; });
+Promise.all([load(window.localAtlas||'img/atlas.png'),load('img/festival.png'),load('img/desk.png'),document.fonts?document.fonts.load('700 20px Jersey').catch(()=>{}):0]).then(([a,b,c])=>{ atlas=a; festival=b; deskImg=c; $('#moonDots').innerHTML=Array.from({length:16},(_,i)=>`<i style="left:${20+i*13.9}px"></i>`).join(''); stage.style.setProperty('--heart',`url(${cut('heart')})`); home(); requestAnimationFrame(frame); window.__game={sc,get S(){return S},get W(){return W},set W(v){W=v},get SAVE(){return SAVE},stampOn,P,startNight,ending,longNight,bills:()=>bills(run),code,uncode,isBusy}; });
 })();
